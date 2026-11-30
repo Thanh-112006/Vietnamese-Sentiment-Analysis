@@ -12,9 +12,17 @@ def main() -> None:
     args = parser.parse_args()
     config = load_config(args.config, base_path=Path("configs/base.yaml"))
     processed = Path(config["paths"]["processed_data"])
+    print(f"[Runner] Config: {args.config}", flush=True)
+    print(f"[Runner] Loading processed data from {processed}", flush=True)
     train_examples = load_examples_csv(processed / "train.csv", split="train")
     dev_examples = load_examples_csv(processed / "dev.csv", split="dev")
-    train_model(config, train_examples, dev_examples=dev_examples)
+    print(f"[Runner] Loaded train={len(train_examples)}, dev={len(dev_examples)}", flush=True)
+    model = train_model(config, train_examples, dev_examples=dev_examples)
+    print("[Runner] Training completed", flush=True)
+    if config.get("checkpoint_path"):
+        checkpoint = Path(config["checkpoint_path"])
+        model.save(checkpoint)
+        print(f"[Runner] Saved checkpoint to {checkpoint}", flush=True)
 
 
 if __name__ == "__main__":

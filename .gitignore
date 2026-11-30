@@ -14,6 +14,7 @@ __pycache__/
 /experiments/**/*.pth
 /experiments/**/*.ckpt
 /experiments/**/*.safetensors
+/experiments/*.csv
 
 *.bin
 *.vec

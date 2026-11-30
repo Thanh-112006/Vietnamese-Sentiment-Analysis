@@ -1,7 +1,21 @@
 model_name: bilstm
-use_segment: false
+use_segment: true
 max_len: 128
 batch_size: 32
 lr: 0.001
 epochs: 8
 lstm_impl: "torch"
+
+embedding_dim: 300
+hidden_size: 128
+num_layers: 1
+dropout: 0.3
+
+padding_token: "<PAD>"
+unknown_token: "<UNK>"
+
+fasttext_path: "data/embeddings/cc.vi.300.vec"
+use_pretrained_embeddings: true
+freeze_embeddings: false
+device: auto
+checkpoint_path: "experiments/bilstm.pt"

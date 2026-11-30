@@ -11,7 +11,7 @@ from sentiment.preprocess.segment import prepare_model_texts
 from sentiment.utils.config import Config
 
 
-def _create_model(model_name: str) -> BaseSentimentModel:
+def _create_model(model_name: str, config: Config) -> BaseSentimentModel:
     if model_name == "tfidf_lr":
         from sentiment.models.tfidf_lr import TfidfLogisticRegression
 
@@ -19,7 +19,11 @@ def _create_model(model_name: str) -> BaseSentimentModel:
     if model_name == "bilstm":
         from sentiment.models.bilstm import BiLSTMClassifier
 
-        return BiLSTMClassifier()
+        return BiLSTMClassifier(**{key: value for key, value in config.items() if key in {
+            "max_len", "embedding_dim", "hidden_size", "num_layers", "dropout",
+            "batch_size", "lr", "epochs", "seed", "fasttext_path",
+            "use_pretrained_embeddings", "freeze_embeddings", "device"
+        }})
     if model_name == "phobert":
         from sentiment.models.phobert import PhoBERTClassifier
 
@@ -32,7 +36,7 @@ def train_model(
 ) -> BaseSentimentModel:
     """Trích text và label_id từ train cùng tập dev tùy chọn để gọi fit()."""
     use_segment = config["use_segment"]
-    model = _create_model(config["model_name"])
+    model = _create_model(config["model_name"], config)
     train_texts = prepare_model_texts((row.text for row in train_examples), use_segment=use_segment)
     train_labels = [row.label_id for row in train_examples]
     dev_texts = None
