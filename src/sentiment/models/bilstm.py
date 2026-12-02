@@ -53,6 +53,8 @@ def encode_texts(texts: Sequence[str], vocabulary: Mapping[str, int], *, max_len
 class BiLSTMClassifier(BaseSentimentModel):
     """Trainable PyTorch BiLSTM classifier with a train-only vocabulary."""
 
+    _CHECKPOINT_FILE = "bilstm.pt"
+
     def __init__(self, **config: Any) -> None:
         self.max_len = int(config.get("max_len", 128))
         self.embedding_dim = int(config.get("embedding_dim", 300))
@@ -221,11 +223,16 @@ class BiLSTMClassifier(BaseSentimentModel):
             )
             return torch.softmax(logits, dim=1).cpu().numpy().astype(np.float32)
 
+    @classmethod
+    def _checkpoint_path(cls, path: Path) -> Path:
+        path = Path(path)
+        return path / cls._CHECKPOINT_FILE if path.is_dir() else path
+
     def save(self, path: Path) -> None:
         torch, _ = self._require_torch()
         if self._network is None:
             raise RuntimeError("Không thể lưu mô hình chưa được huấn luyện.")
-        path = Path(path)
+        path = self._checkpoint_path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         config = {
             key: value for key, value in self.__dict__.items()
@@ -236,7 +243,7 @@ class BiLSTMClassifier(BaseSentimentModel):
     @classmethod
     def load(cls, path: Path) -> "BiLSTMClassifier":
         torch, _ = cls._require_torch()
-        payload = torch.load(Path(path), map_location="cpu", weights_only=False)
+        payload = torch.load(cls._checkpoint_path(path), map_location="cpu", weights_only=False)
         model = cls(**payload["config"])
         model.vocabulary = payload["vocabulary"]
         model._network = model._make_network(len(model.vocabulary))

@@ -13,7 +13,7 @@ __pycache__/
 /experiments/**/*.ckpt
 /experiments/**/*.safetensors
 /experiments/*.csv
-
+/experiments/**/*.csv
 *.bin
 *.vec
 *.vec.gz

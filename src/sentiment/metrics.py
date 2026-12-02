@@ -1,10 +1,23 @@
 from collections.abc import Sequence
+from typing import TypedDict
 
-Metrics = dict[str, float | list[list[int]]]
+
+class ClassMetrics(TypedDict):
+    precision: float
+    recall: float
+    f1: float
+    support: int
+
+
+class Metrics(TypedDict):
+    macro_f1: float
+    accuracy: float
+    confusion_matrix: list[list[int]]
+    per_class: dict[int, ClassMetrics]
 
 
 def compute_metrics(expected: Sequence[int], predicted: Sequence[int], *, labels: Sequence[int]) -> Metrics:
-    """Tính macro-F1, accuracy và confusion matrix theo thứ tự nhãn."""
+    """Tính điểm tổng hợp và từng lớp, với hàng là nhãn thật và cột là nhãn dự đoán."""
     if len(expected) != len(predicted):
         raise ValueError("expected và predicted phải cùng độ dài.")
     if not labels or len(set(labels)) != len(labels):
@@ -18,18 +31,20 @@ def compute_metrics(expected: Sequence[int], predicted: Sequence[int], *, labels
     for actual, guess in zip(expected, predicted, strict=True):
         matrix[positions[actual]][positions[guess]] += 1
 
-    f1_scores = []
-    for index in range(len(labels)):
+    per_class: dict[int, ClassMetrics] = {}
+    for index, label in enumerate(labels):
         true_positive = matrix[index][index]
-        false_positive = sum(matrix[row][index] for row in range(len(labels))) - true_positive
-        false_negative = sum(matrix[index]) - true_positive
-        precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
-        recall = true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
-        f1_scores.append(2 * precision * recall / (precision + recall) if precision + recall else 0.0)
+        predicted_count = sum(row[index] for row in matrix)
+        support = sum(matrix[index])
+        precision = true_positive / predicted_count if predicted_count else 0.0
+        recall = true_positive / support if support else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        per_class[label] = {"precision": precision, "recall": recall, "f1": f1, "support": support}
 
     accuracy = sum(matrix[index][index] for index in range(len(labels))) / len(expected) if expected else 0.0
     return {
-        "macro_f1": float(sum(f1_scores) / len(f1_scores)),
+        "macro_f1": sum(scores["f1"] for scores in per_class.values()) / len(per_class),
         "accuracy": float(accuracy),
         "confusion_matrix": matrix,
+        "per_class": per_class,
     }

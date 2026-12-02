@@ -15,34 +15,40 @@ def _create_model(model_name: str, config: Config) -> BaseSentimentModel:
     if model_name == "tfidf_lr":
         from sentiment.models.tfidf_lr import TfidfLogisticRegression
 
-        return TfidfLogisticRegression()
+        return TfidfLogisticRegression(seed=config.get("seed", 42))
     if model_name == "bilstm":
         from sentiment.models.bilstm import BiLSTMClassifier
 
-        return BiLSTMClassifier(**{key: value for key, value in config.items() if key in {
-            "max_len", "embedding_dim", "hidden_size", "num_layers", "dropout",
-            "batch_size", "lr", "epochs", "seed", "fasttext_path",
-            "use_pretrained_embeddings", "freeze_embeddings", "device"
-        }})
+        return BiLSTMClassifier(**config)
     if model_name == "phobert":
         from sentiment.models.phobert import PhoBERTClassifier
 
-        return PhoBERTClassifier()
+        return PhoBERTClassifier(config=config)
     raise ValueError(f"Mô hình chưa được hỗ trợ: {model_name!r}.")
 
 
 def train_model(
-    config: Config, train_examples: Sequence[TextExample], *, dev_examples: Sequence[TextExample] | None = None
+    config: Config,
+    train_examples: Sequence[TextExample],
+    *,
+    dev_examples: Sequence[TextExample] | None = None,
+    prepared_dev_texts: Sequence[str] | None = None,
 ) -> BaseSentimentModel:
-    """Trích text và label_id từ train cùng tập dev tùy chọn để gọi fit()."""
+    """Huấn luyện mô hình, có thể dùng lại văn bản dev đã chuẩn bị theo thứ tự dev_examples."""
+    if prepared_dev_texts is not None and (
+        dev_examples is None or len(prepared_dev_texts) != len(dev_examples)
+    ):
+        raise ValueError("prepared_dev_texts phải có cùng số mẫu với dev_examples.")
+
     use_segment = config["use_segment"]
     model = _create_model(config["model_name"], config)
     train_texts = prepare_model_texts((row.text for row in train_examples), use_segment=use_segment)
     train_labels = [row.label_id for row in train_examples]
-    dev_texts = None
+    dev_texts = prepared_dev_texts
     dev_labels = None
     if dev_examples is not None:
-        dev_texts = prepare_model_texts((row.text for row in dev_examples), use_segment=use_segment)
+        if dev_texts is None:
+            dev_texts = prepare_model_texts((row.text for row in dev_examples), use_segment=use_segment)
         dev_labels = [row.label_id for row in dev_examples]
     model.fit(train_texts, train_labels, dev_texts=dev_texts, dev_labels=dev_labels)
     return model

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
+from pathlib import Path
 
 
 class BaseSentimentModel(ABC):
@@ -26,7 +27,8 @@ class BaseSentimentModel(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    def save(self, path):
+    def save(self, path: Path) -> None:
+        """Lưu checkpoint trong thư mục runner đã tạo."""
         raise NotImplementedError
 
     @classmethod

@@ -100,8 +100,21 @@ python scripts/make_noisy_testset.py --input data/processed/test.csv --output da
 ### Tách từ trước khi đưa vào mô hình
 
 Runner lấy cột `text` từ CSV của tập hoặc điều kiện test đang dùng. Cấu hình mô hình điều khiển bước này bằng `use_segment`. Giá trị `false` chuyển nguyên câu vào mô hình. Với `true`, runner tách từ một lần cho mỗi câu bằng underthesea 9.5.0 trước khi gọi mô hình. Tùy chọn `format="text"` nối các tiếng trong từ ghép bằng dấu gạch dưới và `use_token_normalize=False` tắt chuẩn hóa token. Cả bốn điều kiện test dùng cùng cấu hình tách từ của lần huấn luyện.
+## 3. Hướng dẫn chạy test trên checkpoint của tfidf_lr và BiLSTM:
+```powershell
+$on = "experiments/tfidf_lr_20261202T073006_285352Z"
+$off = "experiments/tfidf_lr_20261130T121338Z_puq20n90"
 
-## 3. Chạy kiểm thử
+Select-String -LiteralPath "$on/config.yaml","$off/config.yaml" -Pattern "^use_segment:"
+
+python scripts/run_predictions.py --config "$off/config.yaml" --checkpoint "$off/checkpoint"
+python scripts/run_predictions.py --config "$on/config.yaml" --checkpoint "$on/checkpoint"
+
+python scripts/run_predictions.py --config configs/bilstm_no_segment.yaml --checkpoint experiments/bilstm_no_segment.pt --output experiments/bilstm_no_segment_predictions.csv
+
+python scripts/run_predictions.py --config configs/bilstm.yaml --checkpoint experiments/bilstm.pt --output experiments/bilstm_predictions.csv
+```
+## 4. Chạy kiểm thử
 
 Từ thư mục gốc repo, kích hoạt `.venv` rồi chạy lệnh sau. Các test loader và làm sạch tự tạo dữ liệu mẫu.
 

@@ -29,6 +29,29 @@ def test_bilstm_requires_torch_when_dependency_is_missing():
     pytest.importorskip("torch")
 
 
+def test_bilstm_checkpoint_supports_directory_and_legacy_file(tmp_path):
+    pytest.importorskip("torch")
+    from sentiment.models.bilstm import BiLSTMClassifier
+
+    texts = ["quá tệ", "bình thường", "rất hay"]
+    model = BiLSTMClassifier(
+        max_len=4, embedding_dim=4, hidden_size=4, epochs=1, seed=42, device="cpu"
+    )
+    model.fit(texts, [0, 1, 2])
+    expected = model.predict_proba(texts)
+
+    checkpoint_dir = tmp_path / "checkpoint"
+    checkpoint_dir.mkdir()
+    legacy_file = tmp_path / "bilstm_no_segment.pt"
+    model.save(checkpoint_dir)
+    model.save(legacy_file)
+
+    assert (checkpoint_dir / "bilstm.pt").is_file()
+    for checkpoint in (checkpoint_dir, legacy_file):
+        restored = BiLSTMClassifier.load(checkpoint)
+        np.testing.assert_allclose(restored.predict_proba(texts), expected, atol=1e-6)
+
+
 def test_loaded_bilstm_checkpoint_has_three_class_probabilities():
     torch = pytest.importorskip("torch")
     from pathlib import Path

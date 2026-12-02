@@ -1,0 +1,28 @@
+seed: 42
+use_segment: true
+labels:
+- negative
+- neutral
+- positive
+preprocess:
+  lowercase: false
+noise:
+  seed: 42
+  teencode_rate: 0.8
+paths:
+  raw_data: data/raw/UIT-VSFC
+  processed_data: data/processed
+  noisy_data: data/noisy
+  experiments: experiments
+  reports: reports
+metrics:
+  primary: macro_f1
+  report:
+  - macro_f1
+  - accuracy
+  - confusion_matrix
+model_name: tfidf_lr
+max_len: null
+batch_size: null
+lr: null
+epochs: null
