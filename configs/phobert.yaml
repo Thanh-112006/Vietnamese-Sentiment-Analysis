@@ -1,6 +1,15 @@
 model_name: phobert
+pretrained: vinai/phobert-base
+# PhoBERT cần văn bản đã tách từ; runner gọi segment.py (underthesea 9.5.0) đúng một lần.
 use_segment: true
+segmenter: underthesea
 max_len: 128
 batch_size: 16
+eval_batch_size: 64
+grad_accum_steps: 1   # tăng (vd. 2) và giảm batch_size nếu thiếu VRAM
 lr: 0.00002
 epochs: 3
+warmup_ratio: 0.1
+weight_decay: 0.01
+fp16: true
+device: auto

@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TypedDict
 
 import numpy as np
@@ -13,6 +14,23 @@ class Prediction(TypedDict):
     label: int
     confidence: float
     probabilities: dict[int, float]
+
+
+def load_model(model_name: str, checkpoint: Path) -> BaseSentimentModel:
+    """Nạp checkpoint của một trong ba họ mô hình theo model_name trong config."""
+    if model_name == "tfidf_lr":
+        from sentiment.models.tfidf_lr import TfidfLogisticRegression
+
+        return TfidfLogisticRegression.load(checkpoint)
+    if model_name == "bilstm":
+        from sentiment.models.bilstm import BiLSTMClassifier
+
+        return BiLSTMClassifier.load(checkpoint)
+    if model_name == "phobert":
+        from sentiment.models.phobert import PhoBERTClassifier
+
+        return PhoBERTClassifier.load(checkpoint)
+    raise ValueError(f"Mô hình chưa được hỗ trợ: {model_name!r}.")
 
 
 def predict_texts(

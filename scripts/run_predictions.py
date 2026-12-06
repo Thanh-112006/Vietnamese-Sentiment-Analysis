@@ -9,21 +9,9 @@ import numpy as np
 from sentiment.data.loaders import load_examples_csv
 from sentiment.evaluate import evaluate_predictions
 from sentiment.metrics import Metrics
-from sentiment.models.base import BaseSentimentModel
+from sentiment.predict import load_model
 from sentiment.train import predict_condition
 from sentiment.utils.config import load_config
-
-
-def _load_checkpoint(model_name: str, checkpoint: Path) -> BaseSentimentModel:
-    if model_name == "tfidf_lr":
-        from sentiment.models.tfidf_lr import TfidfLogisticRegression
-
-        return TfidfLogisticRegression.load(checkpoint)
-    if model_name == "bilstm":
-        from sentiment.models.bilstm import BiLSTMClassifier
-
-        return BiLSTMClassifier.load(checkpoint)
-    raise ValueError(f"Mô hình chưa được hỗ trợ để chấm test: {model_name!r}.")
 
 
 def main() -> None:
@@ -38,7 +26,7 @@ def main() -> None:
 
     config = load_config(args.config, base_path=Path("configs/base.yaml"))
     model_name = config["model_name"]
-    model = _load_checkpoint(model_name, args.checkpoint)
+    model = load_model(model_name, args.checkpoint)
     print(f"[Predict] Loaded checkpoint: {args.checkpoint}", flush=True)
     vocabulary = getattr(model, "vocabulary", None)
     if vocabulary is not None:
@@ -75,7 +63,7 @@ def main() -> None:
 
     output = args.output
     if output is None:
-        if model_name == "tfidf_lr":
+        if args.checkpoint.is_dir():  # thư mục checkpoint trong experiments/<run>/
             output = args.checkpoint.parent / "predictions.csv"
         else:
             output = Path(config["paths"].get("experiments", "experiments")) / "predictions.csv"
