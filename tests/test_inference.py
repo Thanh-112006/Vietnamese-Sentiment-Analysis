@@ -52,6 +52,23 @@ def test_bilstm_checkpoint_supports_directory_and_legacy_file(tmp_path):
         np.testing.assert_allclose(restored.predict_proba(texts), expected, atol=1e-6)
 
 
+def test_loaded_phobert_checkpoint_has_three_class_probabilities():
+    pytest.importorskip("transformers")
+    from pathlib import Path
+    from sentiment.models.phobert import PhoBERTClassifier
+
+    runs = sorted(Path("experiments").glob("phobert_*/checkpoint"))
+    if not runs:
+        pytest.skip("Chưa có checkpoint PhoBERT cục bộ.")
+    model = PhoBERTClassifier.load(runs[-1])
+    texts = ["giảng_viên rất tốt", "không hài_lòng", "môn học có ba tín_chỉ"]
+    probabilities = model.predict_proba(texts)
+    assert probabilities.shape == (3, 3)
+    assert np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-5)
+    # Thứ tự đầu ra bám thứ tự đầu vào, không phụ thuộc cách chia batch.
+    np.testing.assert_allclose(model.predict_proba(texts[::-1])[::-1], probabilities, atol=1e-3)
+
+
 def test_loaded_bilstm_checkpoint_has_three_class_probabilities():
     torch = pytest.importorskip("torch")
     from pathlib import Path
