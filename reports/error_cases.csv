@@ -1,0 +1,46 @@
+id,condition,criterion,y_true,pred_lr,pred_bilstm,pred_phobert,p_phobert,cause,text_clean,text_noisy
+test_002982,clean,A_ca_ba_sai,1,0,0,0,0.99,phu_dinh,em chưa nhớ thầy là ai nữa .,
+test_000489,clean,A_ca_ba_sai,1,2,2,2,0.996,thieu_ngu_canh,ngoài ra còn nhiều kiến thức ngoài .,
+test_001814,clean,A_ca_ba_sai,2,0,0,0,0.964,nhan_nghi_van,làm đồ án phải báo cáo mỗi 2 tuần .,
+test_002207,clean,A_ca_ba_sai,0,2,2,2,0.993,thieu_ngu_canh,cách tính điểm chi tiết .,
+test_001307,clean,A_ca_ba_sai,2,0,0,0,0.982,tuong_phan,"mới đầu tiên em nghĩ thầy khó tính gây áp lực cho em , thầy cho làm deadline quá trời mà những lớp khác không có , nhưng đến bây giờ em mới hiểu nhờ thầy em biết được nhiều dạng bài tập hơn , thầy thích hợp dạy môn kiến trúc máy tính , nhưng mà thầy dạy phần cứng hay hơn ấy ạ .",
+test_000299,clean,A_ca_ba_sai,2,0,0,0,0.945,thieu_ngu_canh,đặt nhiều câu hỏi trong lúc dạy .,
+test_002248,clean,A_ca_ba_sai,1,0,2,2,0.996,nhan_nghi_van,đó là điều mà em ngưỡng mộ nhất .,
+test_001451,clean,A_ca_ba_sai,1,2,0,0,0.586,de_xuat_mong_muon,thêm nhiều bài tập hay .,
+test_001464,clean,A_ca_ba_sai,2,0,1,1,0.766,trung_tinh_mo_ho,thuyết trình trước lớp bằng tiếng anh theo chủ đề .,
+test_000459,clean,A_ca_ba_sai,1,2,2,2,0.994,trung_tinh_mo_ho,có cung cấp tài liệu cho sinh viên .,
+test_002636,clean,B_chi_phobert_dung,1,2,2,1,0.963,trung_tinh_mo_ho,phần ý kiến của em trong phần khảo sát thầy wzjwz7 em nói có liên quan đến thầy luôn .,
+test_002543,clean,B_chi_phobert_dung,2,0,0,2,0.997,tuong_phan,"tuy em ít đến lớp nhưng có bài khó hiểu em email hỏi thầy , thầy giải đáp rất tận tình , còn có demo nữa .",
+test_002375,clean,B_chi_phobert_dung,2,0,0,2,0.996,thien_lech_chu_de,hỗ trợ sinh viên làm đồ án .,
+test_003142,clean,B_chi_phobert_dung,0,2,2,0,0.995,thien_lech_chu_de,quá nghiêm khắc tạo áp lực .,
+test_000849,clean,B_chi_phobert_dung,0,2,2,0,0.994,de_xuat_mong_muon,"giảng viên chủ động tận dụng thời gian lên lớp , sắp xếp và nêu rõ các phương pháp và cho sinh viên bài tập và tài liệu đầy đủ hơn .",
+test_002616,clean,B_chi_phobert_dung,2,0,0,2,0.997,phu_dinh,"sinh động nhưng không lan man , rất tập trung chuyên môn .",
+test_002305,clean,B_chi_phobert_dung,2,0,0,2,0.996,thien_lech_chu_de,giảng viên nói nhiều về startup cho sinh viên .,
+test_001245,clean,B_chi_phobert_dung,2,0,0,2,0.996,tuong_phan,thầy dạy hơi khó hiểu nhưng rất kỹ .,
+test_001678,clean,C_phobert_sai_mo_hinh_khac_dung,0,0,1,1,0.984,thieu_ngu_canh,omg .,
+test_000454,clean,C_phobert_sai_mo_hinh_khac_dung,1,2,1,2,0.993,trung_tinh_mo_ho,bài tập đầy đủ .,
+test_001721,clean,C_phobert_sai_mo_hinh_khac_dung,0,0,2,1,0.943,mia_mai,"hình dung chưa, câu mà thầy hay hỏi nhất .",
+test_000785,clean,C_phobert_sai_mo_hinh_khac_dung,0,0,0,2,0.516,tuong_phan,"em có đi học ở một trung tâm ngoài trường , tiền học phí so với trường mình về số tiết là gần như tương đương nhau nhưng chất lượng học rất khác nhau , em được đảm bảo giờ lên lớp đúng , thực hành nói , nghe mỗi buổi học .",
+test_001352,clean,C_phobert_sai_mo_hinh_khac_dung,2,0,2,0,0.969,tuong_phan,"thầy dạy hay , truyền đạt tốt , mong phòng công tác sinh viên liên hệ thầy để có phương pháp chiến lược dạy số kiến thức đó nhưng với thời gian ít hơn , chứ nếu một bài dạy trong một năm thì sinh viên thế nào chẳng giỏi .",
+test_002930,clean,C_phobert_sai_mo_hinh_khac_dung,0,0,0,1,0.779,mia_mai,hy vọng không gặp lại thầy ở kỳ sau colonsmile .,
+test_002876,clean,D_trung_tinh_bi_sai,1,2,2,2,0.996,nhan_nghi_van,dạy kỹ các phần quan trọng .,
+test_000036,clean,D_trung_tinh_bi_sai,1,2,2,2,0.997,nhan_nghi_van,môn học này giúp chúng em hiểu ra những vấn đề cơ bản .,
+test_002366,clean,D_trung_tinh_bi_sai,1,2,2,2,0.997,trung_tinh_mo_ho,lắng nghe cách giải quyết vấn đề của sinh viên .,
+test_001086,clean,D_trung_tinh_bi_sai,1,2,2,2,0.997,nhan_nghi_van,sự tận tình .,
+test_000732,clean,D_trung_tinh_bi_sai,1,0,0,0,0.953,thieu_ngu_canh,chúng em đã nghỉ khoảng 4 tuần như thế .,
+test_002745,clean,D_trung_tinh_bi_sai,1,2,2,2,0.996,trung_tinh_mo_ho,giảng dạy thực tế .,
+test_001115,clean,E_phu_dinh,1,0,1,1,0.985,phu_dinh,không có !,
+test_000013,clean,E_phu_dinh,2,0,0,0,0.993,phu_dinh,trong trường macbook thầy số hai thì không có máy nào số một .,
+test_000754,clean,E_phu_dinh,2,0,0,0,0.993,nhan_nghi_van,"giảng viên truyền đạt kiến thức một cách máy móc , không có hiệu quả , tạo không gian học tập áp lực , chán nản cho sinh viên .",
+test_001202,clean,E_phu_dinh,1,2,2,2,0.996,tuong_phan,"đối với cô wzjwz32 , cô rất tận tình , giải đáp thắc mắc và hướng đến sinh viên cùng trao đổi đối với y , hoàn toàn tách biệt với sinh viên , không có hướng trao đổi mà là hướng tra khảo kiến thức sinh viên .",
+test_000700,clean,E_phu_dinh,1,0,2,2,0.995,de_xuat_mong_muon,đảm bảo cho sinh viên không ngủ gật .,
+test_001079,clean,E_phu_dinh,2,0,0,0,0.994,nhan_nghi_van,giảng viên chưa đi sâu vào vấn đề bài học .,
+test_001709,no_accent,F_nhieu_no_accent,0,0,2,1,0.83,nhieu_mat_dau,lúc đầu có thống nhất không làm đồ án nhưng cuối cùng lại bắt sinh viên làm đồ án làm sinh viên bất ngờ !,luc dau co thong nhat khong lam do an nhung cuoi cung lai bat sinh vien lam do an lam sinh vien bat ngo !
+test_002697,no_accent,F_nhieu_no_accent,2,0,1,1,0.868,nhieu_mat_dau,thầy dạt rất tốt .,thay dat rat tot .
+test_001425,no_accent,F_nhieu_no_accent,2,0,0,1,0.9,nhieu_mat_dau,nhiệt tình và bài giảng sinh động .,nhiet tinh va bai giang sinh dong .
+test_002129,teencode,F_nhieu_teencode,2,2,2,0,0.989,nhieu_teencode,thầy dạy rất dễ hiểu !,thầy dạy rất dễ hỉu !
+test_000857,teencode,F_nhieu_teencode,2,2,1,0,0.981,nhieu_teencode,cô cho nhiều bài tập .,cô cho nhìu bt .
+test_000301,teencode,F_nhieu_teencode,2,2,1,1,0.968,nhieu_teencode,có giờ tiếp sinh viên .,có giờ tiếp sv .
+test_001206,mixed,F_nhieu_mixed,2,0,0,0,0.972,nhieu_ket_hop,có ví dụ rất cụ thể .,co vi du rat cu the .
+test_000452,mixed,F_nhieu_mixed,2,2,0,0,0.922,nhieu_ket_hop,"tận tình chỉ cho từng sinh viên , luôn hổ trợ sinh viên trong việc thực hành .","tan tinh chi cho tung sv , lun ho tro sv trong viec thuc hanh ."
+test_002288,mixed,F_nhieu_mixed,2,2,1,1,0.961,nhieu_ket_hop,giảng viên dạy nhiệt tình .,gv day nhiet tinh .
