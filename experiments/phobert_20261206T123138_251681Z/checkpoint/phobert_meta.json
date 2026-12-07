@@ -1,0 +1,51 @@
+{
+  "config": {
+    "pretrained": "vinai/phobert-base",
+    "max_len": 128,
+    "batch_size": 16,
+    "eval_batch_size": 64,
+    "grad_accum_steps": 1,
+    "lr": 2e-05,
+    "epochs": 3,
+    "warmup_ratio": 0.1,
+    "weight_decay": 0.01,
+    "fp16": true,
+    "seed": 42,
+    "use_segment": true,
+    "segmenter": "underthesea",
+    "device": "auto"
+  },
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.26.0"
+  },
+  "label_order": {
+    "0": "negative",
+    "1": "neutral",
+    "2": "positive"
+  },
+  "updated_weights": "toàn bộ: embedding, 12 lớp encoder, classifier head",
+  "trainable_params": 135000579,
+  "total_params": 135000579,
+  "truncation_rate": {
+    "train": 8.751969193068441e-05,
+    "dev": 0.0006317119393556538
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3537579253003314,
+      "dev_macro_f1": 0.843994810086517
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1694112682675982,
+      "dev_macro_f1": 0.8317479508495446
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1245475423919571,
+      "dev_macro_f1": 0.8581815055561549
+    }
+  ]
+}

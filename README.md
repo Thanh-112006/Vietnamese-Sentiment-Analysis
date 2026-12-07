@@ -114,7 +114,85 @@ python scripts/run_predictions.py --config configs/bilstm_no_segment.yaml --chec
 
 python scripts/run_predictions.py --config configs/bilstm.yaml --checkpoint experiments/bilstm.pt --output experiments/bilstm_predictions.csv
 ```
-## 4. Chạy kiểm thử
+
+## 4. PhoBERT-base (TV3)
+
+### Cài torch có CUDA
+
+`requirements.txt` cài torch theo PyPI, trên Windows đó thường là bản chỉ chạy CPU. Để huấn luyện bằng GPU, cài bản CUDA **trước** khi cài `requirements.txt`. Bản đã kiểm tra: torch 2.6.0+cu124 và transformers 5.26.0, trên RTX 4060 Laptop 8 GB.
+
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.cuda.is_available())"
+```
+
+### Huấn luyện và chấm test
+
+- Mô hình fine-tune toàn bộ `vinai/phobert-base`: 135.000.579 tham số gồm embedding, 12 lớp encoder và đầu phân loại. Thiết lập: 3 epoch, lr 2e-5, batch 16, fp16, warmup 10%. Checkpoint được giữ là epoch có Macro-F1 dev cao nhất.
+- PhoBERT cần văn bản đã tách từ, nên `configs/phobert.yaml` đặt `use_segment: true`. Runner gọi underthesea một lần cho mỗi câu, rồi mới đến tokenizer BPE của PhoBERT. Cùng tokenizer được lưu kèm checkpoint và dùng lại khi chấm test và trong demo.
+- Huấn luyện mất khoảng 5,5 phút trên RTX 4060 Laptop, tính cả tách từ và nạp mô hình. VRAM cao nhất khoảng 2.6 GiB với batch dài nhất.
+
+```powershell
+python scripts/run_experiment.py --config configs/phobert.yaml
+$run = "experiments/phobert_20261206T123138_251681Z"   # thư mục lệnh trên in ra
+python scripts/run_predictions.py --config "$run/config.yaml" --checkpoint "$run/checkpoint"
+```
+
+### Checkpoint trong Git
+
+File trọng số `model.safetensors` nặng 517 MB, vượt giới hạn GitHub, nên bị `.gitignore` bỏ qua. Thư mục `experiments/phobert_20261206T123138_251681Z/` trong Git vẫn có:
+
+- `config.yaml`
+- `metrics.json` (điểm dev và bốn điều kiện test)
+- Tokenizer: `vocab.txt`, `bpe.codes`, `tokenizer_config.json`, `added_tokens.json`
+- `checkpoint/config.json`
+- `checkpoint/phobert_meta.json`: cấu hình, phiên bản thư viện, phần trọng số được cập nhật, tỷ lệ chuỗi bị cắt và Macro-F1 dev theo từng epoch
+
+Để nạp lại checkpoint, có hai cách:
+- Chạy lại lệnh huấn luyện ở trên. Seed 42 được ghi trong config, nhưng kết quả fp16 trên GPU có thể lệch nhẹ.
+- Đặt file `model.safetensors` được chia sẻ riêng vào `checkpoint/`, rồi chạy:
+
+```python
+from sentiment.models.phobert import PhoBERTClassifier
+model = PhoBERTClassifier.load("experiments/phobert_20261206T123138_251681Z/checkpoint")
+model.predict_proba(["giảng_viên dạy rất nhiệt_tình ."])  # (1, 3): tiêu cực, trung tính, tích cực
+```
+
+| Macro-F1 (%) | dev | clean | no_accent | teencode | mixed |
+|---|---|---|---|---|---|
+| PhoBERT-base | 85.82 | 82.27 | 28.05 | 81.89 | 32.85 |
+
+## 5. Phân tích lỗi
+
+[`notebooks/error_analysis.ipynb`](notebooks/error_analysis.ipynb) so sánh ba cấu hình đã chọn theo Macro-F1 dev:
+
+- TF-IDF + LR không tách từ
+- BiLSTM không tách từ (dev 0.8142 so với 0.7882 của bản có tách từ)
+- PhoBERT
+
+Notebook chỉ đọc các file `predictions.csv` đã lưu. Các file này bị Git bỏ qua, nên cần sinh lại bằng ba lệnh: hai lệnh `run_predictions.py` của LR không tách từ và BiLSTM không tách từ ở mục 3, và lệnh `run_predictions.py` của PhoBERT ở mục 4.
+
+Kết quả:
+- [`reports/error_cases.csv`](reports/error_cases.csv): 45 ca chọn theo 6 tiêu chí với seed 42, mỗi ca có nguyên nhân gán tay.
+- Ba hình trong [`reports/figures/`](reports/figures/): `macro_f1_by_condition.png`, `macro_f1_drop.png` và `confusion_matrices_clean.png`.
+
+Muốn chạy lại notebook, mở nó trong Jupyter hoặc VS Code với kernel `.venv`.
+
+## 6. Demo Streamlit
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+Demo nhận một câu thô và xử lý giống runner:
+1. Chuẩn hóa NFC và khoảng trắng. Tùy chọn viết thường được bật sẵn, vì UIT-VSFC toàn chữ thường.
+2. Gọi `predict.load_model` và `predict.predict_texts` như `run_predictions.py`.
+3. Hiển thị nhãn kèm ba xác suất theo thứ tự tiêu cực, trung tính, tích cực. Có thể so sánh cả ba mô hình cùng lúc.
+
+Mô hình nào chưa có checkpoint trên máy sẽ được ẩn khỏi danh sách. Khi câu nhập vào không có dấu, demo hiện cảnh báo, vì cả ba mô hình giảm mạnh trên văn bản không dấu.
+
+## 7. Chạy kiểm thử
 
 Từ thư mục gốc repo, kích hoạt `.venv` rồi chạy lệnh sau. Các test loader và làm sạch tự tạo dữ liệu mẫu.
 

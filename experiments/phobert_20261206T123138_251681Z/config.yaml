@@ -1,0 +1,36 @@
+seed: 42
+use_segment: true
+labels:
+- negative
+- neutral
+- positive
+preprocess:
+  lowercase: false
+noise:
+  seed: 42
+  teencode_rate: 0.8
+paths:
+  raw_data: data/raw/UIT-VSFC
+  processed_data: data/processed
+  noisy_data: data/noisy
+  experiments: experiments
+  reports: reports
+metrics:
+  primary: macro_f1
+  report:
+  - macro_f1
+  - accuracy
+  - confusion_matrix
+model_name: phobert
+pretrained: vinai/phobert-base
+segmenter: underthesea
+max_len: 128
+batch_size: 16
+eval_batch_size: 64
+grad_accum_steps: 1
+lr: 2.0e-05
+epochs: 3
+warmup_ratio: 0.1
+weight_decay: 0.01
+fp16: true
+device: auto
