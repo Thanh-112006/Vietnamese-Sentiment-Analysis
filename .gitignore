@@ -9,7 +9,7 @@ __pycache__/
 
 /data/raw/
 /docs/
-/experiments/**/*.pth
+/experiments/
 /experiments/**/*.ckpt
 /experiments/**/*.safetensors
 /experiments/*.csv

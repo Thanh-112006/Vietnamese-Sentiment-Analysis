@@ -1,5 +1,14 @@
 model_name: tfidf_lr
-use_segment: false
+use_segment: true
+
+tfidf_lr:
+  lowercase: false
+  token_pattern: '(?u)\b\w+\b'
+  ngram_range: [1, 2]
+  min_df: 1
+  C: 10.0
+  max_iter: 1000
+
 max_len: null
 batch_size: null
 lr: null

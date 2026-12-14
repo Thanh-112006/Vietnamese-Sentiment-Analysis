@@ -25,19 +25,20 @@ EXAMPLES = {
 ACCENTED = set("àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ")
 
 
-# Lượt PhoBERT mới nhất; checkpoint ~540 MB không nằm trong Git (xem README).
-_PHOBERT = ([None] + sorted((ROOT / "experiments").glob("phobert_*/checkpoint")))[-1] or ROOT / "missing"
-
 # Cấu hình được chọn theo Macro-F1 dev cho mỗi họ mô hình.
 MODELS = {
     "TF-IDF + Logistic Regression": (
-        ROOT / "experiments/tfidf_lr_20261130T121338Z_puq20n90/config.yaml",
-        ROOT / "experiments/tfidf_lr_20261130T121338Z_puq20n90/checkpoint",
+        ROOT / "experiments/tfidf_lr_20261209T104747_677519Z/config.yaml",
+        ROOT / "experiments/tfidf_lr_20261209T104747_677519Z/checkpoint",
     ),
     "BiLSTM + fastText": (
-        ROOT / "configs/bilstm_no_segment.yaml", ROOT / "experiments/bilstm_no_segment.pt"
+        ROOT / "experiments/bilstm_no_segment/config.yaml",
+        ROOT / "experiments/bilstm_no_segment/checkpoint",
     ),
-    "PhoBERT-base": (_PHOBERT.parent / "config.yaml", _PHOBERT),
+    "PhoBERT-base": (
+        ROOT / "experiments/phobert_20261209T133148_913053Z/config.yaml",
+        ROOT / "experiments/phobert_20261209T133148_913053Z/checkpoint",
+    ),
 }
 
 

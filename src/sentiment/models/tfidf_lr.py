@@ -21,8 +21,25 @@ class TfidfLogisticRegression(BaseSentimentModel):
     _LABELS = (0, 1, 2)
     _CHECKPOINT_FILE = "pipeline.joblib"
 
-    def __init__(self, *, seed: int = 42) -> None:
+    def __init__(
+        self,
+        *,
+        seed: int = 42,
+        lowercase: bool = False,
+        token_pattern: str = r"(?u)\b\w+\b",
+        ngram_range: Sequence[int] = (1, 2),
+        min_df: int | float = 1,
+        C: float = 1.0,
+        max_iter: int = 1000,
+    ) -> None:
         self.seed = seed
+        self.vectorizer_params = {
+            "lowercase": lowercase,
+            "token_pattern": token_pattern,
+            "ngram_range": tuple(ngram_range),
+            "min_df": min_df,
+        }
+        self.classifier_params = {"C": C, "max_iter": max_iter}
         self.pipeline: Pipeline | None = None
         self.dev_metrics_: dict[str, float | list[list[int]]] | None = None
 
@@ -37,13 +54,8 @@ class TfidfLogisticRegression(BaseSentimentModel):
         """Huấn luyện trên tập train với tập dev tùy chọn để đánh giá.
         Truyền dev_texts và dev_labels cùng nhau hoặc để cả hai là None."""
 
-        tfidf = TfidfVectorizer(
-            lowercase=False,
-            token_pattern=r"(?u)\b\w+\b",
-            ngram_range=(1, 2),
-            min_df=1,
-        )
-        lr = LogisticRegression(C=1.0, max_iter=1000, random_state=self.seed)
+        tfidf = TfidfVectorizer(**self.vectorizer_params)
+        lr = LogisticRegression(random_state=self.seed, **self.classifier_params)
         pipeline = Pipeline([("tfidf", tfidf), ("lr", lr)])
         pipeline.fit(texts, labels)
 

@@ -15,7 +15,7 @@ def _create_model(model_name: str, config: Config) -> BaseSentimentModel:
     if model_name == "tfidf_lr":
         from sentiment.models.tfidf_lr import TfidfLogisticRegression
 
-        return TfidfLogisticRegression(seed=config.get("seed", 42))
+        return TfidfLogisticRegression(seed=config.get("seed", 42), **config.get("tfidf_lr", {}))
     if model_name == "bilstm":
         from sentiment.models.bilstm import BiLSTMClassifier
 
