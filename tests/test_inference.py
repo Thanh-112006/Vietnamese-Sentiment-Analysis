@@ -76,7 +76,10 @@ def test_loaded_bilstm_checkpoint_has_three_class_probabilities():
 
     checkpoint = Path("experiments/bilstm.pt")
     if not checkpoint.exists():
-        pytest.skip("Chưa có checkpoint huấn luyện cục bộ.")
+        runs = sorted(Path("experiments").glob("bilstm_*/checkpoint/bilstm.pt"))
+        if not runs:
+            pytest.skip("Chưa có checkpoint huấn luyện cục bộ.")
+        checkpoint = runs[-1]
     model = BiLSTMClassifier.load(checkpoint)
     probabilities = model.predict_proba(["giảng viên rất tốt", "không hài lòng"])
     assert probabilities.shape == (2, 3)

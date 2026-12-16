@@ -1,8 +1,12 @@
 """Demo phân loại cảm xúc phản hồi sinh viên. Chạy: streamlit run app/streamlit_app.py"""
+import json
 from pathlib import Path
 
 import streamlit as st
 
+from sentiment.neutral import classify
+
+from sentiment.preprocess.normalize import Normalizer
 from sentiment.predict import load_model, predict_texts
 from sentiment.preprocess.clean import clean_text
 from sentiment.preprocess.segment import prepare_model_texts
@@ -15,6 +19,7 @@ LABELS = {
     2: ("Tích cực", "😊", "#30a46c"),
 }
 EXAMPLES = {
+    "Không dấu": "gv day ko hieu j",
     "👍 Lời khen": "giảng viên dạy rất nhiệt tình và dễ hiểu .",
     "🏫 Phòng học": "phòng học nóng , máy chiếu thường xuyên bị hỏng .",
     "📋 Mô tả": "môn học có ba tín chỉ , học vào buổi sáng .",
@@ -40,6 +45,19 @@ MODELS = {
         ROOT / "experiments/phobert_20261209T133148_913053Z/checkpoint",
     ),
 }
+
+
+# Bản cục bộ có thể lưu theo thời điểm chạy thay vì bí danh.
+if not MODELS["BiLSTM + fastText"][1].exists():
+    run = ROOT / "experiments/bilstm_20261209T142815_083471Z"
+    MODELS["BiLSTM + fastText"] = (run / "config.yaml", run / "checkpoint")
+
+
+@st.cache_resource(show_spinner="Đang tạo từ điển từ tập train…")
+def get_normalizer():
+    return Normalizer.from_train(
+        ROOT / "data/processed/train.csv", **load_config(ROOT / "configs/normalization.yaml")
+    )
 
 
 @st.cache_resource(show_spinner="Đang nạp mô hình…")
@@ -106,6 +124,11 @@ def main() -> None:
             "Chuyển về chữ thường", value=True,
             help="Câu trong UIT-VSFC đều viết thường, nên viết thường giúp mô hình đoán sát hơn.",
         )
+        normalize_input = st.toggle("Chuẩn hóa teencode, ký tự lặp và dấu", value=False)
+        tune_neutral = st.toggle(
+            "Ưu tiên nhận diện trung tính", value=False,
+            help="Hệ số chọn trên dev sạch chỉ ảnh hưởng quyết định. Ba xác suất vẫn giữ nguyên.",
+        )
         missing = [name for name in MODELS if name not in models]
         if missing:
             st.info("Chưa có checkpoint: " + ", ".join(missing))
@@ -125,23 +148,49 @@ def main() -> None:
     if not cleaned:
         st.warning("Hãy nhập một câu trước khi phân tích.")
         return
-    if len(cleaned.split()) >= 3 and not ACCENTED & set(cleaned.lower()):
-        st.warning(
-            "Câu có vẻ được gõ **không dấu**. Cả ba mô hình chỉ học trên văn bản có dấu và giảm "
-            "27–54 điểm Macro-F1 khi mất dấu (xem `notebooks/error_analysis.ipynb`), nên hãy gõ có dấu nếu được."
-        )
+    prepared = cleaned
+    if normalize_input:
+        try:
+            prepared = get_normalizer()(cleaned)
+        except (OSError, ValueError) as exc:
+            st.error(f"Không thể tạo từ điển từ train. {exc}")
+            return
+        st.write("Câu sau chuẩn hóa")
+        st.code(prepared, language=None)
+        st.caption("Kiểm tra lại từ đa nghĩa vì quy tắc có thể khôi phục sai dấu.")
+    elif len(cleaned.split()) >= 3 and not ACCENTED & set(cleaned.lower()):
+        st.warning("Câu có vẻ không dấu. Bạn có thể bật chuẩn hóa rồi phân tích lại.")
+
+    settings = json.loads((ROOT / "configs/neutral.json").read_text(encoding="utf-8"))
+    scores = {}
+
+    def display(name, run, probabilities):
+        weight = settings["weights"].get(run, 1.0) if tune_neutral else 1.0
+        prediction = classify(probabilities, weight)
+        result_card(name, prediction)
+        if tune_neutral:
+            original = classify(probabilities)["label"]
+            st.caption(f"Hệ số trung tính ×{weight:g} · Nhãn gốc {LABELS[original][0]} · "
+                       "Hiển thị xác suất trước khi nhân hệ số.")
 
     for name in chosen:
         model, config = get_model(name)
         with st.spinner(f"{name} đang dự đoán…"):
-            prediction = predict_texts(model, [cleaned], labels=(0, 1, 2), use_segment=config["use_segment"])[0]
-        result_card(name, prediction)
+            prediction = predict_texts(model, [prepared], labels=(0, 1, 2), use_segment=config["use_segment"])[0]
+        run = MODELS[name][1].parent.name
+        scores[run] = prediction["probabilities"]
+        display(name, run, scores[run])
+
+    members = settings["ensemble_members"]
+    if compare and all(k in scores for k in members):
+        mean = {i: sum(scores[k][i] for k in members) / len(members) for i in LABELS}
+        display("Trung bình ba mô hình", "mean_selected_three", mean)
 
     with st.expander("Văn bản sau tiền xử lý"):
         st.write("Sau làm sạch (NFC, gộp khoảng trắng):")
         st.code(cleaned, language=None)
         st.write("Sau tách từ underthesea (dùng cho mô hình có `use_segment: true`):")
-        st.code(prepare_model_texts([cleaned], use_segment=True)[0], language=None)
+        st.code(prepare_model_texts([prepared], use_segment=True)[0], language=None)
 
 
 if __name__ == "__main__":
