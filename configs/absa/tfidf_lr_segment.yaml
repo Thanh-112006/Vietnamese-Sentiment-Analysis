@@ -1,0 +1,11 @@
+model_name: tfidf_lr
+use_segment: true
+seed: 42
+tfidf_lr:
+  ngram_range: [1, 2]
+  min_df: 2
+  sublinear_tf: true
+  lowercase: true
+  C: 10.0
+  class_weight: null
+  max_iter: 1000

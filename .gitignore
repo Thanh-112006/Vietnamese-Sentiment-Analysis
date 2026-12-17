@@ -8,6 +8,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 /data/raw/
+/data/absa/
 /docs/
 /experiments/
 /experiments/**/*.ckpt

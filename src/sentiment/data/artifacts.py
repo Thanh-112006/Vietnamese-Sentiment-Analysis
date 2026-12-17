@@ -1,5 +1,8 @@
 import hashlib
+import os
+import shutil
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 
 def sha256_file(path: Path) -> str:
@@ -31,7 +34,18 @@ def publish_dataset(staging: Path, output: Path) -> None:
             # Giữ chỗ độc quyền trước khi thay thế để tránh ghi đè khi chạy đồng thời.
             with destination.open("xb"):
                 published.append(destination)
-            staged_files[name].replace(destination)
+            if os.name == "nt":
+                # Di chuyển từ TemporaryDirectory trên Windows giữ ACL riêng của
+                # thư mục tạm. Tạo bản sao cạnh file đích để kế thừa quyền tại đó.
+                with NamedTemporaryFile(dir=output, delete=False) as tmp:
+                    local = Path(tmp.name)
+                    published.append(local)
+                    with staged_files[name].open("rb") as source:
+                        shutil.copyfileobj(source, tmp)
+                local.replace(destination)
+                published.pop()
+            else:
+                staged_files[name].replace(destination)
     except BaseException:
         for path in reversed(published):
             path.unlink(missing_ok=True)

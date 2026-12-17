@@ -1,0 +1,12 @@
+ids,cross_split,same_case,different_labels
+smartphone_train_29|smartphone_test_1164,True,True,False
+smartphone_train_277|smartphone_train_2590,False,True,False
+smartphone_train_1522|smartphone_train_4149,False,True,True
+smartphone_train_1808|smartphone_test_242,True,True,False
+smartphone_train_3281|smartphone_dev_543,True,True,True
+smartphone_train_3397|smartphone_dev_92,True,True,True
+smartphone_train_4784|smartphone_dev_547,True,True,False
+smartphone_train_4787|smartphone_test_793,True,True,True
+smartphone_train_4819|smartphone_test_177,True,True,False
+smartphone_train_4867|smartphone_test_293,True,True,False
+smartphone_dev_219|smartphone_dev_509,False,True,True

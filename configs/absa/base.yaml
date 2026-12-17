@@ -1,0 +1,13 @@
+data_dir: data/absa/smartphone
+use_segment: false
+# Chỉ lọc train. Danh sách từ reports/absa/smartphone/duplicates.csv.
+# Dùng exclude_train_ids: [] để đối chiếu với toàn bộ train gốc.
+exclude_train_ids:
+  - smartphone_train_29
+  - smartphone_train_1808
+  - smartphone_train_3281
+  - smartphone_train_3397
+  - smartphone_train_4784
+  - smartphone_train_4787
+  - smartphone_train_4819
+  - smartphone_train_4867

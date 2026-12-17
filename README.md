@@ -33,6 +33,8 @@ Vietnamese-Sentiment-Analysis/
 └── tests/               # Khung kiểm thử
 ```
 
+Phần phân loại cảm xúc toàn câu dùng UIT-VSFC. Phần mở rộng ABSA dùng UIT-ViSFD để phân tích nhận xét về điện thoại. Xem [chuẩn bị dữ liệu và EDA](reports/absa/README.md) và [cách nạp dữ liệu, xuất dự đoán và chấm điểm](reports/absa/pipeline.md).
+
 ## 1. Cài đặt môi trường
 
 Dự án yêu cầu Python 3.10 trở lên. Các lệnh dưới đây dùng PowerShell trên Windows và đã được kiểm tra với Python 3.13.5 trong môi trường dự án.

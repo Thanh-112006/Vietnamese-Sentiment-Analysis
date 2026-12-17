@@ -1,0 +1,52 @@
+{
+  "aspects": [
+    "BATTERY",
+    "CAMERA",
+    "DESIGN",
+    "FEATURES",
+    "GENERAL",
+    "PERFORMANCE",
+    "PRICE",
+    "SCREEN",
+    "SER&ACC",
+    "STORAGE"
+  ],
+  "states": [
+    "absent",
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "splits": {
+    "train": {
+      "reviews": 7778,
+      "pairs": 23841,
+      "only_others": 115
+    },
+    "dev": {
+      "reviews": 1112,
+      "pairs": 3316,
+      "only_others": 18
+    },
+    "test": {
+      "reviews": 2224,
+      "pairs": 6722,
+      "only_others": 37
+    }
+  },
+  "config": {
+    "data_dir": "data/absa/smartphone",
+    "use_segment": false,
+    "exclude_train_ids": [
+      "smartphone_train_29",
+      "smartphone_train_1808",
+      "smartphone_train_3281",
+      "smartphone_train_3397",
+      "smartphone_train_4784",
+      "smartphone_train_4787",
+      "smartphone_train_4819",
+      "smartphone_train_4867"
+    ]
+  },
+  "manifest_sha256": "575bbabd5afb30cf4d97e26690db620413e31827fffc94883e3996e66a31af8c"
+}
