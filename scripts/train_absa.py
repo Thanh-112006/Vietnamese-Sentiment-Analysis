@@ -1,4 +1,4 @@
-"""Huấn luyện TF-IDF + LR trên UIT-ViSFD hoặc chấm test từ một lượt chạy đã chọn."""
+"""Huấn luyện ba mô hình ABSA trên UIT-ViSFD hoặc chấm test từ một lượt chạy đã chọn."""
 import argparse
 import json
 from datetime import datetime, timezone
@@ -26,8 +26,9 @@ def score(model, batch, folder, split):
 
 def train(config_path: Path, output: Path) -> Path:
     cfg = load_config(config_path, base_path="configs/absa/base.yaml")
-    if cfg["model_name"] != "tfidf_lr":
-        raise ValueError("Script chỉ hỗ trợ TF-IDF + LR cho ABSA.")
+    name = cfg["model_name"]
+    if name not in ("tfidf_lr", "bilstm", "phobert"):
+        raise ValueError(f"Mô hình ABSA không hỗ trợ: {name}")
     manifest_hash = sha256_file(Path(cfg["data_dir"]) / "manifest.json")
     segmented = cfg["use_segment"]
     print(f"Đang đọc train và dev (use_segment={segmented})...", flush=True)
@@ -35,12 +36,26 @@ def train(config_path: Path, output: Path) -> Path:
                           exclude_train_ids=cfg["exclude_train_ids"])
     dev = load_batch(cfg["data_dir"], "dev", use_segment=segmented)
     print(f"Train: {len(training.ids)}, dev: {len(dev.ids)}", flush=True)
-    model = TfidfAspectClassifier(seed=cfg["seed"], **cfg["tfidf_lr"])
-    model.fit(training.texts, training.targets)
+    if name == "tfidf_lr":
+        model = TfidfAspectClassifier(seed=cfg["seed"], **cfg["tfidf_lr"])
+        model.fit(training.texts, training.targets)
+        details = {"features": len(model.vectorizer.vocabulary_)}
+    else:
+        import torch
+        from sentiment.absa.models.neural import NeuralAspectClassifier
+
+        model = NeuralAspectClassifier(cfg)
+        model.fit(training, dev)
+        details = dict(best_epoch=model.best_epoch, history=model.history,
+                       device=str(model.device), torch_version=str(torch.__version__),
+                       fasttext_coverage=model.coverage)
+        if name == "phobert":
+            import transformers
+            details.update(transformers_version=transformers.__version__, pretrained=cfg["pretrained"])
 
     variant = "segment" if segmented else "no_segment"
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
-    folder = output / f"tfidf_lr_{variant}_{stamp}"
+    folder = output / f"{name}_{variant}_{stamp}"
     folder.mkdir(parents=True)
     save_config(cfg, folder / "config.yaml")
     model.save(folder / "checkpoint")
@@ -49,7 +64,7 @@ def train(config_path: Path, output: Path) -> Path:
         "sklearn_version": sklearn.__version__,
         "aspects": ASPECTS, "states": STATES,
         "train_reviews": len(training.ids),
-        "features": len(model.vectorizer.vocabulary_),
+        "model_name": name, **details,
         "dev": score(model, dev, folder, "dev"),
     }
     (folder / "metrics.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -65,7 +80,14 @@ def evaluate_test(folder: Path) -> None:
     path = folder / "test_metrics.json"
     if path.exists() or (folder / "test_predictions.csv").exists():
         raise FileExistsError(f"Đã có kết quả test trong {folder}.")
-    model = TfidfAspectClassifier.load(folder / "checkpoint")
+    if cfg["model_name"] == "tfidf_lr":
+        model = TfidfAspectClassifier.load(folder / "checkpoint")
+    else:
+        from sentiment.absa.models.neural import NeuralAspectClassifier
+
+        model = NeuralAspectClassifier.load(folder / "checkpoint")
+        if model.cfg["use_segment"] != cfg["use_segment"] or model.cfg["model_name"] != cfg["model_name"]:
+            raise ValueError("Cấu hình không khớp checkpoint.")
     batch = load_batch(cfg["data_dir"], "test", use_segment=cfg["use_segment"])
     result = {"test": score(model, batch, folder, "test"), "manifest_sha256": report["manifest_sha256"]}
     with path.open("x", encoding="utf-8") as stream:

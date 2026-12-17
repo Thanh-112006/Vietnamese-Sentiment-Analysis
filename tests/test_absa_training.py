@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from scripts.compare_absa import summarize
 from scripts.train_absa import evaluate_test, train
 from sentiment.absa.data import ASPECTS, load_batch
 from sentiment.absa.metrics import evaluate
@@ -71,5 +72,12 @@ def test_run_and_checkpoint(tmp_path, monkeypatch, segmented):
     held_out.rename(tmp_path / "test.jsonl")
     evaluate_test(run)
     assert (run / "test_metrics.json").is_file()
+    summary = summarize([run], include_test=True)
+    assert [(r["split"], r["selected"]) for r in summary] == [("dev", True), ("test", True)]
+    assert summary[0]["pair_f1"] == report["dev"]["pair_micro"]["f1"]
+    report["dev"]["pair_micro"]["tp"] += 1
+    (run / "metrics.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="SHA-256"):
+        summarize([run])
     with pytest.raises(FileExistsError):
         evaluate_test(run)

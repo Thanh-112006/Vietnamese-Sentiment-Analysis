@@ -2,6 +2,80 @@
 
 Tiếp theo, xem [giai đoạn 2 — pipeline và cách chấm điểm](pipeline.md).
 
+## Cấu trúc thư mục ABSA
+
+Các đường dẫn dưới đây tính từ [thư mục gốc dự án](../../README.md). Phần ABSA dùng riêng dữ liệu điện thoại UIT-ViSFD.
+
+```text
+Vietnamese-Sentiment-Analysis/
+├── configs/absa/
+│   ├── base.yaml                  # Đường dẫn dữ liệu và 8 ID train bị loại
+│   ├── tfidf_lr.yaml              # Không tách từ
+│   ├── tfidf_lr_segment.yaml      # Có tách từ
+│   ├── bilstm.yaml                # Không tách từ
+│   ├── bilstm_segment.yaml        # Có tách từ
+│   ├── phobert.yaml               # Có tách từ
+│   └── phobert_no_segment.yaml    # Không tách từ
+├── data/                          # Các nhánh dữ liệu dưới đây lưu cục bộ
+│   ├── raw/UIT-ViSFD/             # Train.csv, Dev.csv và Test.csv
+│   └── absa/smartphone/
+│       ├── manifest.json          # Số mẫu và SHA-256
+│       ├── train.jsonl
+│       ├── dev.jsonl
+│       └── test.jsonl
+├── src/sentiment/
+│   ├── data/absa.py               # Đọc nhãn và dữ liệu gốc
+│   └── absa/
+│       ├── data.py                # Nạp JSONL và mã hóa 10 khía cạnh
+│       ├── models/
+│       │   ├── tfidf_lr.py        # TF-IDF và 10 bộ hồi quy logistic
+│       │   ├── encoders.py        # BiLSTM, PhoBERT và attention theo khía cạnh
+│       │   └── neural.py          # Huấn luyện, dự đoán, lưu và nạp checkpoint
+│       ├── predict.py             # Giải mã và đọc/ghi CSV xác suất
+│       └── metrics.py             # Aspect F1, Pair F1 và Exact Match
+├── scripts/
+│   ├── prepare_absa.py
+│   ├── train_absa.py
+│   ├── evaluate_absa.py
+│   └── compare_absa.py
+├── experiments/absa/              # Các lượt chạy cục bộ
+├── reports/absa/
+│   ├── README.md                  # Nguồn dữ liệu và thống kê
+│   ├── pipeline.md                # Lệnh huấn luyện và đánh giá
+│   └── smartphone/
+│       ├── splits.csv             # Phân bố theo tập gốc
+│       ├── aspects.csv            # Số cặp theo khía cạnh và cảm xúc
+│       ├── duplicates.csv         # Nhóm bình luận trùng
+│       ├── eda.png
+│       ├── pipeline_check.json    # Thống kê sau khi lọc
+│       ├── comparison.csv         # Điểm dev và test
+│       ├── results.md             # Phân tích kết quả
+│       └── Bao_cao_ABSA_UIT_ViSFD.xlsx
+└── tests/
+    ├── test_absa_data.py
+    ├── test_absa_pipeline.py
+    ├── test_absa_training.py
+    └── test_absa_neural.py
+```
+
+`data/raw/UIT-ViSFD/` là đường dẫn mà `prepare_absa.py` đọc khi tạo lại dữ liệu. Nếu `Train.csv`, `Dev.csv` và `Test.csv` đang nằm trực tiếp trong `data/raw/`, hãy đặt bản sao vào thư mục con `UIT-ViSFD/` trước khi chạy bước này. Khi đã có đủ JSONL và manifest trong `data/absa/smartphone/`, có thể chạy thẳng `python scripts/evaluate_absa.py check`.
+
+### Tệp của một lượt huấn luyện
+
+Mỗi lượt tạo một thư mục trong `experiments/absa/` hoặc thư mục cha được chỉ định bằng `--output`. Hai tệp test chỉ xuất hiện sau khi chạy `train_absa.py --test-run`.
+
+```text
+<tên_lượt_chạy>/
+├── config.yaml                    # Cấu hình thực tế đã gộp với base.yaml
+├── checkpoint/                    # Trọng số và tài nguyên để nạp lại
+├── metrics.json                   # Điểm dev và thông tin huấn luyện
+├── dev_predictions.csv            # 10 dòng xác suất cho mỗi bình luận dev
+├── test_metrics.json              # Điểm test của cấu hình được chọn
+└── test_predictions.csv           # 10 dòng xác suất cho mỗi bình luận test
+```
+
+Xem [bảng so sánh](smartphone/comparison.csv) để tra tên lượt chạy ở cột `run` và [báo cáo kết quả](smartphone/results.md) để đọc điểm theo từng khía cạnh.
+
 ## UIT-ViSFD · Điện thoại
 
 Nguồn [UIT-ViSFD của Luong Luc Phan và cộng sự](https://github.com/LuongPhan/UIT-ViSFD). Khi dùng bộ dữ liệu, trích dẫn [SA2SL (2021)](https://arxiv.org/abs/2105.15079). Bản ZIP dùng cho bảng dưới có SHA-256 `d3c068814d23b11473c6bf774a81ffe1916b304501ac10e0c99fcd15f11a16a8`.

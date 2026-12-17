@@ -1,4 +1,4 @@
-# Giai đoạn 2 · Pipeline và cách chấm điểm UIT-ViSFD
+# Huấn luyện và đánh giá ABSA trên UIT-ViSFD
 
 Chạy ở thư mục gốc sau khi cài dự án và [chuẩn bị dữ liệu](README.md). Lệnh sau chỉ đọc dữ liệu, kiểm tra SHA-256, ID, số dòng và tính hợp lệ của nhãn, rồi in thống kê. Không cần checkpoint, GPU hay fastText.
 
@@ -88,3 +88,39 @@ Chọn trạng thái xác suất lớn nhất cho mỗi khía cạnh. Khi hòa, 
 | `per_aspect`, `per_sentiment` | Chi tiết theo khía cạnh và theo cảm xúc |
 
 Dùng **pair_micro.f1** làm chỉ số chính. Các chỉ số nằm trong khoảng 0–1. F1 bằng 2TP / (2TP + FP + FN). Precision, recall hoặc F1 có mẫu số 0 được quy ước bằng 0. Vắng mặt đúng không làm tăng TP. Nếu camera được nhắc đến với cảm xúc tiêu cực nhưng mô hình đoán tích cực, phần nhận diện khía cạnh ghi một TP, phần cặp ghi một FP và một FN.
+
+## Huấn luyện BiLSTM và PhoBERT
+
+Cài các nhóm phụ thuộc neural, segment, dev trong pyproject.toml. Chạy từ thư mục gốc. Mỗi lệnh tạo một thư mục độc lập trong `experiments/absa`. Cả hai chế độ của một họ dùng chung siêu tham số và nguồn khởi tạo, chỉ thay đổi tách từ.
+
+```powershell
+$env:PYTHONPATH = "src"
+.venv\Scripts\python.exe -B scripts/evaluate_absa.py check
+.venv\Scripts\python.exe -B scripts/train_absa.py --config configs/absa/bilstm.yaml
+.venv\Scripts\python.exe -B scripts/train_absa.py --config configs/absa/bilstm_segment.yaml
+.venv\Scripts\python.exe -B scripts/train_absa.py --config configs/absa/phobert.yaml
+.venv\Scripts\python.exe -B scripts/train_absa.py --config configs/absa/phobert_no_segment.yaml
+```
+
+Trên máy đã cài riêng PyTorch CUDA ở `.venv/absa_gpu`, đặt `$env:PYTHONPATH = ".venv/absa_gpu;src"` trước lệnh huấn luyện hoặc chấm mô hình học sâu. Có thể kiểm tra bằng `.venv\Scripts\python.exe -c "import torch; print(torch.__version__, torch.cuda.is_available())"`. Dùng lại `$env:PYTHONPATH = "src"` khi chạy pytest và TF-IDF để tránh lỗi nhận diện đường dẫn DLL có dấu của threadpoolctl trên Windows.
+
+- BiLSTM tạo từ vựng từ train đã lọc, khởi tạo embedding 300 chiều bằng `data/embeddings/cc.vi.300.vec`, cập nhật cả embedding và hai lớp LSTM hai chiều. Mỗi chiều có 256 đơn vị. Độ phủ fastText nằm trong metrics.json.
+- Cả hai cấu hình PhoBERT mặc định dùng encoder của checkpoint UIT-VSFC cục bộ đã tinh chỉnh trên phản hồi sinh viên. Mô hình bỏ toàn bộ đầu phân loại cũ. Đổi `pretrained` trong cả hai YAML sang thư mục nguồn tương ứng trên máy khác. Có thể dùng `vinai/phobert-base` khi có quyền tải và ghi rõ thay đổi nguồn trong so sánh. Encoder được tinh chỉnh toàn bộ với tốc độ học 2e-5, đầu mới dùng 1e-3. Khi dự đoán lại, chỉ cần thư mục checkpoint ABSA đã lưu cùng cấu hình.
+- Đầu attention tính mười điểm cho mỗi token, loại vị trí đệm trước softmax theo chiều chuỗi. Mười tổng có trọng số đi qua mười phép chiếu riêng thành bốn logits mỗi khía cạnh. Cross-entropy trung bình trên mọi vị trí [B,10], gồm cả absent. Khi suy luận, softmax chỉ áp dụng trên trục bốn trạng thái.
+- Chọn epoch có Pair Micro-F1 cao nhất trên dev, giữ epoch sớm hơn khi hòa. Dừng sớm sau số epoch không tăng điểm quy định bởi patience. Không dùng tăng cường dữ liệu hay từ điển chuẩn hóa của miền giáo dục.
+
+## So sánh và chấm test
+
+Cung cấp các thư mục chạy thuộc cùng đợt so sánh. Ví dụ sau giả sử experiments/absa chỉ chứa sáu lượt hiện tại. Dấu * đánh dấu bản tốt nhất theo Pair Micro-F1 dev của từng họ. Chỉ chấm test một lần cho mỗi bản được chọn.
+
+```powershell
+$runs = Get-ChildItem experiments/absa -Directory | Select-Object -ExpandProperty FullName
+.venv\Scripts\python.exe -B scripts/compare_absa.py $runs
+# Thay giá trị dưới đây bằng thư mục có dấu * và lặp lại cho từng họ.
+$run = "experiments/absa/<thu_muc_da_chon>"
+.venv\Scripts\python.exe -B scripts/train_absa.py --test-run $run
+# Sau khi ba bản được chọn đã có test_metrics.json
+.venv\Scripts\python.exe -B scripts/compare_absa.py $runs --include-test --output reports/absa/smartphone/comparison_new.csv
+```
+
+Công cụ so sánh kiểm tra manifest, danh sách ID loại, thứ tự nhãn, SHA-256 của CSV và tính lại điểm theo ID. Cột selected được quyết định trên dev trước khi đọc test. Kết quả nằm trong khoảng 0–1. Tệp xuất phải có tên mới.
